@@ -62,9 +62,14 @@ async function threePartyJoin(cipherSuite: CiphersuiteName) {
 
   if (addCharlieCommitResult.commit.wireformat !== "mls_private_message") throw new Error("Expected private message")
 
-  const res = await processPrivateMessage(bobGroup, addCharlieCommitResult.commit.privateMessage, {}, impl)
+  const processAddCharlieResult = await processPrivateMessage(
+    bobGroup,
+    addCharlieCommitResult.commit.privateMessage,
+    {},
+    impl,
+  )
 
-  bobGroup = res.newState
+  bobGroup = processAddCharlieResult.newState
 
   expect(bobGroup.keySchedule.epochAuthenticator).toStrictEqual(aliceGroup.keySchedule.epochAuthenticator)
 
