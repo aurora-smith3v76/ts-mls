@@ -1,4 +1,4 @@
-import { createCommit, createGroup, joinGroup } from "../../src/clientState"
+import { createCommit, createGroup, emptyPskIndex, joinGroup } from "../../src/clientState"
 import { Credential } from "../../src/credential"
 import { CiphersuiteName, ciphersuites, getCiphersuiteFromName, getCiphersuiteImpl } from "../../src/crypto/ciphersuite"
 import { generateKeyPackage } from "../../src/keyPackage"
@@ -44,7 +44,7 @@ async function multipleJoinsAtOnce(cipherSuite: CiphersuiteName) {
 
   const addBobAndCharlieCommitResult = await createCommit(
     aliceGroup,
-    {},
+    emptyPskIndex,
     false,
     [addBobProposal, addCharlieProposal],
     impl,
@@ -56,7 +56,7 @@ async function multipleJoinsAtOnce(cipherSuite: CiphersuiteName) {
     addBobAndCharlieCommitResult.welcome!,
     bob.publicPackage,
     bob.privatePackage,
-    [],
+    emptyPskIndex,
     impl,
     aliceGroup.ratchetTree,
   )
@@ -67,7 +67,7 @@ async function multipleJoinsAtOnce(cipherSuite: CiphersuiteName) {
     addBobAndCharlieCommitResult.welcome!,
     charlie.publicPackage,
     charlie.privatePackage,
-    [],
+    emptyPskIndex,
     impl,
     aliceGroup.ratchetTree,
   )
