@@ -9,18 +9,27 @@ import { generateKeyPackage } from "../../src/keyPackage"
 import { ProposalAdd } from "../../src/proposal"
 import { defaultCapabilities, defaultLifetime, shuffledIndices, testEveryoneCanMessageEveryone } from "./common"
 import { PrivateMessage } from "../../src/privateMessage"
+import { defaultKeyRetentionConfig } from "../../src/keyRetentionConfig"
 
-for (const cs of Object.keys(ciphersuites)) {
-  test(`Out of order generation ${cs}`, async () => {
-    await generationOutOfOrder(cs as CiphersuiteName)
-  })
-}
+describe("Out of order message processing by generation", () => {
+  for (const cs of Object.keys(ciphersuites)) {
+    test(`Out of order generation ${cs}`, async () => {
+      await generationOutOfOrder(cs as CiphersuiteName)
+    })
+  }
 
-for (const cs of Object.keys(ciphersuites)) {
-  test(`Out of order generation random ${cs}`, async () => {
-    await generationOutOfOrderRandom(cs as CiphersuiteName, 10)
-  })
-}
+  for (const cs of Object.keys(ciphersuites)) {
+    test(`Out of order generation random ${cs}`, async () => {
+      await generationOutOfOrderRandom(cs as CiphersuiteName, defaultKeyRetentionConfig.retainKeysForGenerations)
+    })
+  }
+
+  for (const cs of Object.keys(ciphersuites).slice(0, 1)) {
+    test(`Out of order generation limit reached fails ${cs}`, async () => {
+      await generationOutOfOrderLimitFails(cs as CiphersuiteName, 10)
+    })
+  }
+})
 
 async function generationOutOfOrder(cipherSuite: CiphersuiteName) {
   const impl = await getCiphersuiteImpl(getCiphersuiteFromName(cipherSuite))
@@ -137,7 +146,7 @@ async function generationOutOfOrderRandom(cipherSuite: CiphersuiteName, totalMes
   const message = new TextEncoder().encode("Hi!")
 
   let messages: PrivateMessage[] = []
-  for (let i = 1; i < totalMessages; i++) {
+  for (let i = 0; i < totalMessages; i++) {
     const createMessageResult = await createApplicationMessage(aliceGroup, message, impl)
     aliceGroup = createMessageResult.newState
     messages.push(createMessageResult.privateMessage)
@@ -151,4 +160,59 @@ async function generationOutOfOrderRandom(cipherSuite: CiphersuiteName, totalMes
   }
 
   await testEveryoneCanMessageEveryone([aliceGroup, bobGroup], impl)
+}
+
+async function generationOutOfOrderLimitFails(cipherSuite: CiphersuiteName, totalMessages: number) {
+  const impl = await getCiphersuiteImpl(getCiphersuiteFromName(cipherSuite))
+
+  const aliceCredential: Credential = { credentialType: "basic", identity: new TextEncoder().encode("alice") }
+  const alice = await generateKeyPackage(aliceCredential, defaultCapabilities, defaultLifetime, [], impl)
+
+  const groupId = new TextEncoder().encode("group1")
+
+  const retainConfig = { retainKeysForGenerations: totalMessages - 1, retainKeysForEpochs: 1 }
+
+  let aliceGroup = await createGroup(groupId, alice.publicPackage, alice.privatePackage, [], impl)
+
+  const bobCredential: Credential = { credentialType: "basic", identity: new TextEncoder().encode("bob") }
+  const bob = await generateKeyPackage(bobCredential, defaultCapabilities, defaultLifetime, [], impl)
+
+  const addBobProposal: ProposalAdd = {
+    proposalType: "add",
+    add: {
+      keyPackage: bob.publicPackage,
+    },
+  }
+
+  const addBobCommitResult = await createCommit(aliceGroup, emptyPskIndex, false, [addBobProposal], impl, true)
+
+  aliceGroup = addBobCommitResult.newState
+
+  let bobGroup = await joinGroup(
+    addBobCommitResult.welcome!,
+    bob.publicPackage,
+    bob.privatePackage,
+    emptyPskIndex,
+    impl,
+    undefined,
+    undefined,
+    retainConfig,
+  )
+
+  const message = new TextEncoder().encode("Hi!")
+
+  let messages: PrivateMessage[] = []
+  for (let i = 0; i < totalMessages + 1; i++) {
+    const createMessageResult = await createApplicationMessage(aliceGroup, message, impl)
+    aliceGroup = createMessageResult.newState
+    messages.push(createMessageResult.privateMessage)
+  }
+
+  // read the last message first
+  const processResult = await processPrivateMessage(bobGroup, messages.at(-1)!, emptyPskIndex, impl)
+
+  bobGroup = processResult.newState
+
+  // should fail reading the first message
+  await expect(processPrivateMessage(bobGroup, messages.at(0)!, emptyPskIndex, impl)).rejects.toThrow()
 }
