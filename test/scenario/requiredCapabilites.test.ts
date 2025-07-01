@@ -27,7 +27,7 @@ async function requiredCapatabilitiesTest(cipherSuite: CiphersuiteName) {
   }
 
   const capabilities: Capabilities = {
-    extensions: ["ratchet_tree", "application_id"],
+    extensions: ["ratchet_tree", "application_id", "required_capabilities"],
     credentials: ["x509", "basic"],
     proposals: [],
     versions: ["mls10"],
