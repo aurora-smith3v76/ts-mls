@@ -34,8 +34,8 @@ importers:
         specifier: 2.0.1
         version: 2.0.1
       '@noble/post-quantum':
-        specifier: 0.5.1
-        version: 0.5.1
+        specifier: 0.5.2
+        version: 0.5.2
       '@types/jest':
         specifier: 30.0.0
         version: 30.0.0
@@ -405,8 +405,8 @@ packages:
     resolution: {integrity: sha512-XlOlEbQcE9fmuXxrVTXCTlG2nlRXa9Rj3rr5Ue/+tX+nmkgbX720YHh0VR3hBF9xDvwnb8D2shVGOwNx+ulArw==}
     engines: {node: '>= 20.19.0'}
 
-  '@noble/post-quantum@0.5.1':
-    resolution: {integrity: sha512-OABLmlDXCTy7DQYTgVUKsO+m4VTPedGxZXjK30+DG4Sc1LgRxvT9IcSAKgvta9LYiddYVjBT0/Fjkcbojqcl1g==}
+  '@noble/post-quantum@0.5.2':
+    resolution: {integrity: sha512-etMDBkCuB95Xj/gfsWYBD2x+84IjL4uMLd/FhGoUUG/g+eh0K2eP7pJz1EmvpN8Df3vKdoWVAc7RxIBCHQfFHQ==}
     engines: {node: '>= 20.19.0'}
 
   '@nodelib/fs.scandir@2.1.5':
@@ -2113,7 +2113,7 @@ snapshots:
 
   '@noble/hashes@2.0.1': {}
 
-  '@noble/post-quantum@0.5.1':
+  '@noble/post-quantum@0.5.2':
     dependencies:
       '@noble/curves': 2.0.1
       '@noble/hashes': 2.0.1
